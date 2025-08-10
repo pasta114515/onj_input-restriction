@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>おんJ文字規制回避</title>
+
+  <!-- PyScript CDN -->
+<link rel="stylesheet" href="https://pyscript.net/releases/2025.8.1/core.css" />
+<script type="module" src="https://pyscript.net/releases/2025.8.1/core.js"></script>
+
+
+  <style>
+    :root{--bg:#fff;--card:#f8f8f8;--muted:#666}
+    body{font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif; margin:24px; background:var(--bg); color:#111}
+    main{max-width:920px}
+    textarea{width:100%;height:140px;padding:10px;font-size:16px;box-sizing:border-box}
+    pre#output{white-space:pre-wrap;word-break:break-word;background:var(--card);padding:12px;border-radius:8px;min-height:2.2em}
+    .row{margin-bottom:12px}
+    button{padding:8px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer}
+    .controls{display:flex;gap:8px;align-items:center}
+    #error{color:crimson;margin-top:8px}
+    footer{margin-top:18px;color:var(--muted);font-size:0.9rem}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>おんJ文字規制突破サイト</h1>
+    <p>アラビア文字規制等の規制を回避できる形に変換します。変換後の文字列をコピペしてレスして下さい。<br>スレタイには利用できません。</p>
+
+    <div class="row">
+      <label for="input">入力テキスト</label>
+      <textarea id="input" placeholder="ここにテキストを入力">ここにテキストを入力</textarea>
+    </div>
+
+    <div class="row controls">
+      <button id="convert-btn" py-click="convert">変換</button>
+      <button id="clear-btn" py-click="clear_io">クリア</button>
+      <button id="copy-btn" py-click="copy_output">コピー</button>
+    </div>
+
+    <div class="row">
+      <label for="output">変換結果</label>
+      <pre id="output" aria-live="polite"></pre>
+      <div id="error" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <!-- PyScript コード -->
+  <py-script>
+from js import document, navigator
+
+def to_double_unicode(input_str: str) -> str:
+    result = []
+    for char in input_str:
+        codepoint = f"{ord(char):X}"  # Unicode code point in uppercase hex
+        entity = f"&&#x{codepoint};#x{codepoint};"
+        result.append(entity)
+    return ''.join(result)
+
+def convert(evt=None):
+    original = document.getElementById("input").value or ""
+    converted = to_double_unicode(original)
+  
+    document.getElementById("output").textContent = converted
+    document.getElementById("error").textContent = ""
+
+def clear_io(evt=None):
+    document.getElementById("input").value = ""
+    document.getElementById("output").textContent = ""
+
+async def copy_output(evt=None):
+    text = document.getElementById("output").textContent or ""
+    try:
+        # navigator.clipboard.writeText は Promise を返す
+        await navigator.clipboard.writeText(text)
+        document.getElementById("error").textContent = "クリップボードにコピーしました。"
+    except Exception as e:
+        document.getElementById("error").textContent = f"コピーに失敗しました: {e}"
+  </py-script>
+</body>
+</html>
